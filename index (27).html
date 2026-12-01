@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Zvezdana zarada ✨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  html,body{height:100%;overflow:hidden;touch-action:none}
+  body{font-family:'Jost',system-ui,sans-serif;background:#060a1a;color:#eef0ff}
+  canvas{position:fixed;inset:0;width:100%;height:100%}
+  header{position:fixed;top:0;left:0;right:0;padding:14px 16px 0;z-index:2;pointer-events:none;text-align:center}
+  #money{font-size:clamp(26px,7vw,34px);font-weight:600;color:#ffe6a3;text-shadow:0 0 18px #ffcf6a66}
+  #goal{font-size:12.5px;color:#b8bde0;margin-top:2px;letter-spacing:.5px}
+  #bar{width:min(260px,70vw);height:5px;border-radius:5px;background:#ffffff18;margin:6px auto 0;overflow:hidden}
+  #bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9ff0b6,#ffe6a3);transition:width .4s}
+  #name{position:fixed;left:0;right:0;bottom:22px;text-align:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:24px;color:#e8dcff;z-index:2;pointer-events:none;text-shadow:0 2px 12px #000}
+  #name small{display:block;font-family:'Jost';font-style:normal;font-size:12px;color:#b8bde0aa;letter-spacing:1px;margin-top:2px}
+  #mus,#x2{position:fixed;top:14px;z-index:4;width:42px;height:42px;border-radius:50%;border:1px solid #ffffff2a;background:#ffffff12;color:#fff;font-size:18px}
+  #mus{right:14px}#mus.off{opacity:.45}
+  #x2{left:14px;width:auto;padding:0 12px;border-radius:21px;font-size:14px;font-weight:600;color:#1c1606;background:linear-gradient(135deg,#ffe6a8,#c9a35c);border:0;display:none}
+  #msg{position:fixed;left:20px;right:20px;top:38%;text-align:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(26px,7vw,36px);color:#fff7e0;opacity:0;transition:opacity .8s;pointer-events:none;z-index:3;text-shadow:0 2px 20px #000}
+  #msg.on{opacity:1}
+  #msg small{display:block;font-family:'Jost';font-style:normal;font-size:15px;color:#9ff0b6;margin-top:6px}
+  #tbtn{position:fixed;top:62px;left:14px;z-index:4;border:0;border-radius:21px;padding:8px 12px;font-family:inherit;font-size:13.5px;font-weight:600;color:#fff;background:linear-gradient(135deg,#7c5cff,#c86bff);box-shadow:0 0 18px #a77bff88;display:none;animation:tp 1.6s ease-in-out infinite}
+  @keyframes tp{50%{box-shadow:0 0 28px #c8a2ffcc}}
+  #tarot{position:fixed;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;padding:28px 20px 30px;overflow-y:auto;background:radial-gradient(ellipse at 50% 30%,#2a1d52,#08071a)}
+  #tarot.on{display:flex}
+  #tarot h2{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:clamp(30px,8vw,40px);color:#f1e3ff}
+  #tarot .hint{font-size:13.5px;color:#cbbcf0;text-align:center}
+  #deck{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:min(290px,78vw);margin-top:4px}
+  .card{aspect-ratio:2/3.3;perspective:900px;cursor:pointer}
+  .card .in{position:relative;width:100%;height:100%;transition:transform .8s;transform-style:preserve-3d}
+  .card.f .in{transform:rotateY(180deg)}
+  .card .bk,.card .fr{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .card .bk{background:radial-gradient(circle at 50% 50%,#ffe6a333 0 18%,#0000 19%),repeating-linear-gradient(45deg,#3a2a78 0 6px,#2c205e 6px 12px);border:1.5px solid #d9b86a;box-shadow:0 6px 18px #0008,inset 0 0 0 4px #1c1440}
+  .card .bk::after{content:"✦";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ffe6a3;font-size:22px}
+  .card .fr{transform:rotateY(180deg);background:linear-gradient(170deg,#fff8e8,#ecdcbc);border:1.5px solid #c9a35c;color:#3a2a10;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 5px;text-align:center;box-shadow:0 6px 18px #0008}
+  .fr .num{font-family:'Cormorant Garamond',serif;font-size:13px;color:#8a6a2c}
+  .fr .sym{font-size:30px;color:#5b3fa8;line-height:1}
+  .fr .nm{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:14px;line-height:1.1}
+  .card.dim{display:none}
+  .card.pick{outline:2px solid #ffe6a3;outline-offset:3px;border-radius:10px}
+  #read{width:min(360px,92vw);display:none;flex-direction:column;gap:8px}
+  #read.on{display:flex}
+  .rd{background:#ffffff10;border:1px solid #ffffff22;border-radius:12px;padding:10px 12px;font-size:14px;color:#e8ddff;line-height:1.4}
+  .rd b{display:block;font-family:'Cormorant Garamond',serif;font-size:18px;color:#ffe6a3;font-weight:600}
+  #tclose{font-family:inherit;font-size:15px;font-weight:600;border:0;border-radius:24px;padding:11px 26px;background:linear-gradient(135deg,#ffe6a8,#c9a35c);color:#1c1606;display:none}
+  #intro{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:26px;background:#060a1aee}
+  #intro h1{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:clamp(40px,11vw,58px);line-height:1}
+  #intro h1 em{color:#ffe6a3}
+  #intro p{max-width:340px;color:#c4c8ea;line-height:1.55;font-size:15px}
+  #intro .l{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;text-align:left;font-size:14.5px;color:#c4c8ea}
+  #go{font-family:inherit;font-size:17px;font-weight:600;border:0;border-radius:30px;padding:14px 34px;background:linear-gradient(135deg,#ffe6a8,#c9a35c);color:#1c1606;margin-top:6px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<header><div id="money">0 €</div><div id="goal"></div><div id="bar"><i id="bi"></i></div></header>
+<button id="x2">✨ x2</button>
+<button id="mus" aria-label="Muzika">🎵</button>
+<div id="name"></div>
+<div id="msg"></div>
+<button id="tbtn">🔮 Tarot</button>
+<div id="tarot"><h2>Tvoje tri karte</h2><div class="hint" id="th">Izaberi 3 karte: prošlost, sadašnjost i budućnost ✨</div><div id="deck"></div><div id="read"></div><button id="tclose">Nazad na zvezde</button></div>
+<div id="intro">
+  <h1>Zvezdana <em>zarada</em></h1>
+  <p>Poveži zvezde u sazvežđa i hvataj zlatnike koji padaju s neba. Svaka zvezda donosi novac, a celo sazvežđe veliki bonus.</p>
+  <div class="l"><span>⭐</span><span>dodiruj zvezde redom, prati onu koja pulsira</span><span>🪙</span><span>hvataj zlatnike dok padaju</span><span>☄️</span><span>uhvati kometu za duplu zaradu</span><span>🎵</span><span>muzika se pali i gasi gore desno</span><span>🔮</span><span>na svakih 10.000 € te čekaju tri tarot karte</span></div>
+  <button id="go">Kreni ✨</button>
+</div>
+
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');let W,H,dpr;
+function rs(){dpr=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);layout()}
+addEventListener('resize',rs);
+
+// ---------- zvuk ----------
+let AC=null;const SC=[523.25,587.33,659.25,783.99,880,1046.5,1174.7,1318.5];
+function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();return AC}
+function chime(f,v=.16,d=2){const a=ac(),t=a.currentTime;[1,2.01,3.98].forEach((m,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v/(i*2.5+1),t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d-i*.4);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.1)})}
+function coinSnd(){const a=ac(),t=a.currentTime;[1318.5,1975.5].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.06);g.gain.linearRampToValueAtTime(.05,t+i*.06+.005);g.gain.exponentialRampToValueAtTime(.0001,t+i*.06+.3);o.connect(g).connect(a.destination);o.start(t+i*.06);o.stop(t+i*.06+.32)})}
+function fanfare(){[0,2,4,7].forEach((k,i)=>setTimeout(()=>chime(SC[k]*(i===3?1:1),.16,2.5),i*130))}
+let musOn=true,musT=null,step=0,pad=null;try{musOn=localStorage.getItem('zz_mus')!=='0'}catch(e){}
+const CH=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]];
+function padChord(ch){const a=ac(),t=a.currentTime;if(pad)pad.forEach(([o,g])=>{g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.8);o.stop(t+4)});
+  pad=ch.map(f=>{const o=a.createOscillator(),g=a.createGain(),lp=a.createBiquadFilter();o.type='triangle';o.frequency.value=f/2;lp.type='lowpass';lp.frequency.value=900;g.gain.value=0;g.gain.setTargetAtTime(.026,t,1.2);o.connect(lp).connect(g).connect(a.destination);o.start();return[o,g]})}
+function musTick(){if(!musOn)return;const ch=CH[Math.floor(step/8)%4];if(step%8===0)padChord(ch);if(Math.random()<.65)chime(ch[Math.floor(Math.random()*3)]*(Math.random()<.5?1:2),.03);step++}
+function musStart(){if(musT||!musOn)return;ac();musT=setInterval(musTick,650);musTick()}
+function musStop(){clearInterval(musT);musT=null;if(pad&&AC){const t=AC.currentTime;pad.forEach(([o,g])=>{g.gain.setTargetAtTime(0,t,.3);o.stop(t+2)});pad=null}}
+const mb=document.getElementById('mus');mb.classList.toggle('off',!musOn);
+mb.onclick=e=>{e.stopPropagation();musOn=!musOn;try{localStorage.setItem('zz_mus',musOn?'1':'0')}catch(err){}mb.classList.toggle('off',!musOn);musOn?musStart():musStop()};
+
+// ---------- sazvežđa (pribl. raspored zvezda) ----------
+const CONS=[
+ {n:'Kasiopeja',s:'oblik slova W, kao WebGlow 😉',p:[[.1,.32],[.3,.62],[.5,.36],[.7,.64],[.9,.3]],l:[[0,1],[1,2],[2,3],[3,4]]},
+ {n:'Veliki medved',s:'Velika kola',p:[[.08,.3],[.25,.26],[.42,.36],[.56,.46],[.6,.72],[.86,.74],[.9,.48]],l:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]]},
+ {n:'Labud',s:'leti Mlečnim putem',p:[[.5,.08],[.5,.4],[.2,.32],[.8,.46],[.5,.8]],l:[[0,1],[1,4],[2,1],[1,3]]},
+ {n:'Orion',s:'lovac sa pojasom od tri zvezde',p:[[.28,.12],[.72,.18],[.42,.5],[.5,.48],[.58,.46],[.3,.86],[.74,.84]],l:[[0,1],[0,2],[2,3],[3,4],[4,1],[2,5],[4,6]]},
+ {n:'Lira',s:'Orfejeva harfa 🎵',p:[[.5,.1],[.62,.3],[.42,.42],[.64,.5],[.38,.82],[.6,.86]],l:[[0,1],[1,2],[1,3],[2,3],[2,4],[3,5],[4,5]]},
+ {n:'Škorpija',s:'sa sjajnim Antaresom',p:[[.12,.16],[.26,.22],[.4,.32],[.48,.47],[.52,.62],[.6,.76],[.74,.86],[.86,.78],[.84,.64]],l:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8]]},
+ {n:'Mali medved',s:'na repu mu je Severnjača',p:[[.12,.2],[.3,.28],[.46,.38],[.58,.5],[.84,.52],[.88,.76],[.6,.74]],l:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]]},
+];
+const GOALS=[500,1500,3000,6000,10000,20000,50000,100000];
+const MSGS=['Ide to! ✨','Zvezde rade za tebe','Kasica se puni 🐷','Biznis žena 💼','Svemir ti vraća ✨','Nebo je granica'];
+
+let money=0,cidx=0,done=0,next=0,stars=[],coins=[],parts=[],floats=[],comet=null,x2=0,box;
+try{money=+localStorage.getItem('zz_money')||0;cidx=+localStorage.getItem('zz_c')||0;done=+localStorage.getItem('zz_done')||0}catch(e){}
+const bg=[...Array(160)].map(()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.1+.2,p:Math.random()*6.28}));
+const neb=[...Array(4)].map(()=>({x:Math.random(),y:Math.random()*.8,r:.25+Math.random()*.3,h:[260,220,300,200][Math.floor(Math.random()*4)]}));
+function save(){try{localStorage.setItem('zz_money',money);localStorage.setItem('zz_c',cidx);localStorage.setItem('zz_done',done)}catch(e){}}
+function layout(){const top=110,bot=80;box={x:28,y:top,w:W-56,h:H-top-bot-20};if(stars.length)stars.forEach(s=>{s.x=box.x+s.u*box.w;s.y=box.y+s.v*box.h})}
+function loadCons(){const c=CONS[cidx%CONS.length];next=0;stars=c.p.map(([u,v],i)=>({u,v,i,x:box.x+u*box.w,y:box.y+v*box.h,lit:false,pop:0,wig:0}));
+  document.getElementById('name').innerHTML=`${c.n}<small>${c.s}</small>`}
+function goalTxt(){const g=GOALS.find(x=>x>money)||Math.ceil((money+1)/100000)*100000;const prev=[0,...GOALS].filter(x=>x<=money).pop()||0;
+  document.getElementById('goal').textContent=`Cilj: ${g.toLocaleString('sr-RS')} € · sazvežđa: ${done}`;document.getElementById('bi').style.width=Math.min(100,(money-prev)/(g-prev)*100)+'%'}
+// ---------- tarot (Velika arkana, opisi su naši, kratki i lepi) ----------
+const TAROT=[['0','Luda','✧','Novi početak. Skoči hrabro, put će se pokazati.'],['I','Mag','✦','Imaš sve alate. Vreme je da ih upotrebiš.'],['II','Visoka sveštenica','☽','Veruj svom osećaju, ti već znaš odgovor.'],['III','Carica','❀','Obilje i rast. Ono što neguješ, cveta.'],['IV','Car','♜','Red i stabilnost. Postavi jasna pravila.'],['V','Prvosveštenik','✚','Uči od iskusnih, pa nađi svoj put.'],['VI','Ljubavnici','♡','Izbor iz srca. Biraj ono što te čini srećnom.'],['VII','Kočija','➶','Pobeda kroz upornost. Ne staj.'],['VIII','Snaga','∞','Nežna snaga pobeđuje. Ti si jača nego što misliš.'],['IX','Pustinjak','✶','Malo tišine donosi pravu ideju.'],['X','Točak sreće','☸','Sreća se okreće u tvoju korist.'],['XI','Pravda','⚖','Ono što daješ, vraća ti se.'],['XII','Obešeni','⌛','Pogledaj stvari iz drugog ugla.'],['XIII','Promena','❦','Nešto se završava da bi počelo bolje.'],['XIV','Umerenost','♒','Polako i u ravnoteži stižeš dalje.'],['XV','Đavo','⛓','Oslobodi se onoga što te sputava.'],['XVI','Kula','⚡','Iznenadni preokret čisti put.'],['XVII','Zvezda','★','Nada i inspiracija. Sijaš.'],['XVIII','Mesec','☾','Ne veruj svemu što ti kažu. Veruj sebi.'],['XIX','Sunce','☀','Radost, uspeh i topli dani.'],['XX','Suđenje','♫','Poziv za novi nivo. Odazovi se.'],['XXI','Svet','◯','Krug se zatvara. Uspeh je tvoj.']];
+const POS=['Prošlost','Sadašnjost','Budućnost'];
+let credits=0;try{credits=+localStorage.getItem('zz_tarot')||0}catch(e){}
+function tbtnShow(){const b=document.getElementById('tbtn');b.style.display=credits>0?'block':'none';b.textContent=credits>1?`🔮 Tarot ×${credits}`:'🔮 Tarot'}
+let picks=[];
+function openTarot(){if(credits<=0)return;picks=[];const deck=[...TAROT].sort(()=>Math.random()-.5).slice(0,9);const d=document.getElementById('deck');d.innerHTML='';
+  document.getElementById('read').classList.remove('on');document.getElementById('read').innerHTML='';document.getElementById('tclose').style.display='none';document.getElementById('th').textContent='Izaberi 3 karte: prošlost, sadašnjost i budućnost ✨';
+  deck.forEach(c=>{const el=document.createElement('div');el.className='card';el.innerHTML=`<div class="in"><div class="bk"></div><div class="fr"><span class="num">${c[0]}</span><span class="sym">${c[2]}</span><span class="nm">${c[1]}</span></div></div>`;
+    el.onclick=()=>{if(picks.length>=3||el.classList.contains('f'))return;el.classList.add('f','pick');picks.push(c);chime(SC[Math.min(SC.length-1,1+picks.length*2)],.14,2.5);
+      if(picks.length===3){credits--;try{localStorage.setItem('zz_tarot',credits)}catch(e){}tbtnShow();d.querySelectorAll('.card:not(.f)').forEach(x=>x.classList.add('dim'));
+        setTimeout(()=>{fanfare();const r=document.getElementById('read');r.innerHTML=picks.map((p,i)=>`<div class="rd"><b>${POS[i]} · ${p[1]}</b>${p[3]}</div>`).join('');r.classList.add('on');document.getElementById('th').textContent='Ovo ti zvezde poručuju 🔮';document.getElementById('tclose').style.display='block'},900)}};
+    d.appendChild(el)});
+  document.getElementById('tarot').classList.add('on')}
+document.getElementById('tbtn').onclick=e=>{e.stopPropagation();ac();openTarot()};
+document.getElementById('tclose').onclick=()=>document.getElementById('tarot').classList.remove('on');
+let shown=0;function earn(v,x,y,label){const before=money;v*=x2>0?2:1;money+=v;floats.push({t:`+${v.toLocaleString('sr-RS')} €${label?' · '+label:''}`,x,y,l:1.4});
+  document.getElementById('money').textContent=money.toLocaleString('sr-RS')+' €';goalTxt();save();
+  const tk=Math.floor(money/10000)-Math.floor(before/10000);if(tk>0){credits+=tk;try{localStorage.setItem('zz_tarot',credits)}catch(e){}tbtnShow();setTimeout(()=>say('Otključan tarot! 🔮','izaberi svoje tri karte gore levo',true),2700)}
+  const hit=GOALS.find(g=>before<g&&money>=g);if(hit)say(`Cilj ${hit.toLocaleString('sr-RS')} € dostignut! 🎉`,MSGS[Math.floor(Math.random()*MSGS.length)],true)}
+let mT;function say(a,b,big){const m=document.getElementById('msg');m.innerHTML=a+(b?`<small>${b}</small>`:'');m.classList.add('on');clearTimeout(mT);mT=setTimeout(()=>m.classList.remove('on'),2600);if(big){fanfare();for(let i=0;i<4;i++)setTimeout(spawnComet,i*400)}}
+
+function sparkle(x,y,n,h){for(let i=0;i<n;i++){const a=Math.random()*6.283,s=Math.random()*200+50;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,h})}}
+function spawnCoin(){const v=[20,50,100,150,300][Math.floor(Math.random()*5)];coins.push({x:30+Math.random()*(W-60),y:-30,vy:70+Math.random()*60,r:v>=150?24:19,v,rot:Math.random()*6,spin:2+Math.random()*3,sw:Math.random()*6})}
+function spawnComet(){const fromL=Math.random()<.5;comet={x:fromL?-40:W+40,y:80+Math.random()*H*.35,vx:(fromL?1:-1)*(260+Math.random()*120),vy:60+Math.random()*60,l:1}}
+
+function tap(x,y){ac();
+  if(comet&&Math.hypot(x-comet.x,y-comet.y)<40){x2=10;document.getElementById('x2').style.display='block';chime(SC[7],.18,3);chime(SC[5],.12,3);sparkle(comet.x,comet.y,30,50);say('Kometa! ☄️','dupla zarada 10 sekundi');comet=null;return}
+  for(let i=coins.length-1;i>=0;i--){const c=coins[i];if(Math.hypot(x-c.x,y-c.y)<c.r+14){coins.splice(i,1);coinSnd();sparkle(c.x,c.y,16,45);earn(c.v,c.x,c.y);return}}
+  for(const s of stars){if(Math.hypot(x-s.x,y-s.y)<30){
+    if(s.i===next){s.lit=true;s.pop=1;next++;chime(SC[Math.min(SC.length-1,next)],.14);sparkle(s.x,s.y,14,48);earn(10*(1+Math.floor(done/3)),s.x,s.y);
+      if(next>=stars.length){done++;const bonus=100*(1+Math.floor(done/2));setTimeout(()=>{earn(bonus,W/2,H*.45,CONS[cidx%CONS.length].n);fanfare();sparkle(W/2,H*.45,50,280);say(`${CONS[cidx%CONS.length].n} ✨`,`+${(bonus*(x2>0?2:1)).toLocaleString('sr-RS')} € bonus`)},250);
+        setTimeout(()=>{cidx++;save();loadCons()},2600)}}
+    else if(!s.lit){s.wig=.4;chime(220,.05,.6)}
+    return}}
+  // dodir praznog neba = iskrica i ton
+  chime(SC[Math.floor((x/W)*SC.length)],.04,1.2);sparkle(x,y,5,230)}
+cv.addEventListener('pointerdown',e=>tap(e.clientX,e.clientY));
+
+let coinT=1.2,cometT=14;
+function frame(now){const dt=Math.min(.05,(now-(frame.l||now))/1000);frame.l=now;const t=now/1000;
+  // pozadina
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#040716');g.addColorStop(.55,'#0c1233');g.addColorStop(1,'#1b1640');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  neb.forEach(n=>{const rg=ctx.createRadialGradient(n.x*W,n.y*H,0,n.x*W,n.y*H,n.r*Math.max(W,H));rg.addColorStop(0,`hsla(${n.h},70%,55%,.10)`);rg.addColorStop(1,`hsla(${n.h},70%,40%,0)`);ctx.fillStyle=rg;ctx.fillRect(0,0,W,H)});
+  bg.forEach(s=>{ctx.globalAlpha=.2+.4*Math.abs(Math.sin(t*.6+s.p));ctx.fillStyle='#d6dcff';ctx.fillRect(s.x*W,s.y*H,s.r,s.r)});ctx.globalAlpha=1;
+  // linije sazvežđa
+  const c=CONS[cidx%CONS.length];
+  c.l.forEach(([a,b])=>{const A=stars[a],B=stars[b];if(!A||!B)return;const on=A.lit&&B.lit;ctx.strokeStyle=on?'#ffe6a3cc':'#ffffff1c';ctx.lineWidth=on?1.8:1;ctx.setLineDash(on?[]:[3,6]);ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke()});ctx.setLineDash([]);
+  stars.forEach(s=>{s.pop=Math.max(0,s.pop-dt*1.5);s.wig=Math.max(0,s.wig-dt);const wx=s.wig?Math.sin(t*60)*4*s.wig/.4:0;const x=s.x+wx,y=s.y;
+    const isNext=s.i===next;const base=s.lit?4.2:2.6;const pulse=isNext?1+.35*Math.sin(t*5):1;const r=base*pulse+s.pop*6;
+    const rg=ctx.createRadialGradient(x,y,0,x,y,r*6);rg.addColorStop(0,s.lit?'#fff6d6':'#dfe4ff');rg.addColorStop(.25,s.lit?'#ffd98a66':'#aab6ff33');rg.addColorStop(1,'#0000');ctx.fillStyle=rg;ctx.beginPath();ctx.arc(x,y,r*6,0,6.283);ctx.fill();
+    ctx.fillStyle=s.lit?'#fffbe8':'#eef0ff';ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();
+    if(isNext){ctx.strokeStyle=`rgba(255,230,163,${.35+.3*Math.sin(t*5)})`;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(x,y,16+3*Math.sin(t*5),0,6.283);ctx.stroke()}});
+  // zlatnici
+  coinT-=dt;if(coinT<=0){spawnCoin();coinT=1.6+Math.random()*1.8}
+  coins.forEach(k=>{k.y+=k.vy*dt;k.rot+=k.spin*dt;k.sw+=dt*2;const x=k.x+Math.sin(k.sw)*8,y=k.y;k.x+=0;const sx=Math.abs(Math.cos(k.rot))*.75+.25;
+    ctx.save();ctx.translate(x,y);ctx.scale(sx,1);const rg=ctx.createRadialGradient(-k.r*.3,-k.r*.35,k.r*.1,0,0,k.r);rg.addColorStop(0,'#fff6c8');rg.addColorStop(.5,'#f2c14e');rg.addColorStop(1,'#a8741c');ctx.fillStyle=rg;ctx.beginPath();ctx.arc(0,0,k.r,0,6.283);ctx.fill();
+    ctx.strokeStyle='#ffe9a8';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,k.r*.78,0,6.283);ctx.stroke();ctx.fillStyle='#7a4f10';ctx.font=`700 ${k.r*.9}px Jost`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('€',0,1);ctx.restore()});
+  coins=coins.filter(k=>k.y<H+40);
+  // kometa
+  cometT-=dt;if(cometT<=0){spawnComet();cometT=16+Math.random()*12}
+  if(comet){comet.x+=comet.vx*dt;comet.y+=comet.vy*dt;const ang=Math.atan2(comet.vy,comet.vx);const tl=110;
+    const gr=ctx.createLinearGradient(comet.x,comet.y,comet.x-Math.cos(ang)*tl,comet.y-Math.sin(ang)*tl);gr.addColorStop(0,'#fffbe8');gr.addColorStop(1,'#ffd98a00');ctx.strokeStyle=gr;ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(comet.x,comet.y);ctx.lineTo(comet.x-Math.cos(ang)*tl,comet.y-Math.sin(ang)*tl);ctx.stroke();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(comet.x,comet.y,4,0,6.283);ctx.fill();if(comet.x<-80||comet.x>W+80||comet.y>H)comet=null}
+  // x2
+  if(x2>0){x2-=dt;document.getElementById('x2').textContent='✨ x2 · '+Math.ceil(x2)+'s';if(x2<=0)document.getElementById('x2').style.display='none'}
+  // čestice i natpisi
+  parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.95;p.vy*=.95;p.l-=dt*1.3;ctx.globalAlpha=Math.max(0,p.l);ctx.fillStyle=`hsl(${p.h},90%,80%)`;ctx.beginPath();ctx.arc(p.x,p.y,2,0,6.283);ctx.fill()});ctx.globalAlpha=1;parts=parts.filter(p=>p.l>0);
+  floats.forEach(f=>{f.y-=45*dt;f.l-=dt;ctx.globalAlpha=Math.max(0,Math.min(1,f.l));ctx.fillStyle='#9ff0b6';ctx.font='600 16px Jost';ctx.textAlign='center';ctx.fillText(f.t,f.x,f.y);ctx.globalAlpha=1});floats=floats.filter(f=>f.l>0);
+  requestAnimationFrame(frame)}
+
+rs();loadCons();tbtnShow();document.getElementById('money').textContent=money.toLocaleString('sr-RS')+' €';goalTxt();
+document.getElementById('go').onclick=()=>{ac();musStart();document.getElementById('intro').style.display='none'};
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
